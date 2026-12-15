@@ -148,7 +148,7 @@
 
       <div class="field">
         <label>사용기한</label>
-        <input type="text" id="expiry" placeholder="예: 사용기한: 2025.09.30" value="사용기한: 2025.09.30">
+        <input type="text" id="expiry" autocomplete="off">
       </div>
     </div>
 
@@ -563,6 +563,8 @@ async function generate() {
     return;
   }
 
+  applyDefaultExpiry();
+
   const btn = document.getElementById('gen-btn');
   btn.disabled = true; btn.textContent = '생성 중...';
   generatedBlobs = []; generatedNames = [];
@@ -626,6 +628,26 @@ async function downloadZIP() {
   btn.disabled = false; btn.textContent = '⬇ ZIP 다운로드';
 }
 
+/* ───── 사용기한 기본값: 생성 시점 기준 다음 달 말일 ─────
+   직접 수정한 뒤에는 입력한 값을 그대로 사용 */
+let expiryEdited = false;
+
+function getDefaultExpiry(now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth() + 2, 0); // 다다음 달 0일 = 다음 달 말일
+  return '사용기한: ' + d.getFullYear() + '.' +
+    String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+}
+
+function applyDefaultExpiry() {
+  if (expiryEdited) return;
+  const el = document.getElementById('expiry');
+  el.value = getDefaultExpiry();
+  el.placeholder = '예: ' + el.value;
+}
+
+document.getElementById('expiry').addEventListener('input', () => { expiryEdited = true; });
+applyDefaultExpiry();
+
 ['coupon-title', 'coupon-name', 'expiry', 'notes-heading'].forEach(id =>
   document.getElementById(id).addEventListener('input', updatePreview)
 );
@@ -640,16 +662,16 @@ document.querySelectorAll('#quality-opts .quality-opt').forEach(opt => {
   });
 });
 
-window.addEventListener('load', () => { updatePreview(); initNotes(); });
+window.addEventListener('load', () => { initNotes(); updatePreview(); });
 
 /* ───── 유의사항 기능 ───── */
 const DEFAULT_NOTES = [
   '본 쿠폰은 POS에서만 사용 가능합니다.(키오스크, APP 결제 불가)',
-  '본 쿠폰은 잔액이 이월되지 않으며, 한 번에 모든 잔액을 소진해야 합니다.',
+  '본 쿠폰은 잔액이 이월되거나 현금으로 환불되지 않으며, 한 번에 모든 잔액을 소진해야 합니다.',
   '다른 메뉴로 변경 가능합니다.',
-  '본 쿠폰은 현금으로 환불되지 않으며, 잔액 환불되지 않습니다.',
   '본 쿠폰은 사용 기간이 연장되지 않습니다.',
-  '사용 불가 매장: 여의도 현대카드점, 투고 바 롯데월드 어드벤처점, 삼성전자 평택점, 삼성 DSR점, 제주공항 국내선점, 고창 선운사점, 인천공항 T1 입국점, 인천공항 T2 입국점, 삼성전자 온양캠퍼스점, 송도 SK바이오사이언스점'
+  '쿠폰보다 적은 금액은 결제되지 않습니다. 쿠폰 금액을 맞추거나 쿠폰 금액 이상을 구매하셔야 합니다. 차액은 추가 결제 필요합니다.',
+  '사용 불가 매장: 여의도 현대카드점, 투고 바 롯데월드 어드벤처점, 삼성전자 평택점, 삼성 DSR점, 제주공항 국내선점, 고창 선운사점, 인천공항 T1 입국점, 인천공항 T2 입국점, 삼성전자 온양캠퍼스점, 송도 SK바이오사이언스점, 하나금융그룹 HQ점, 삼성전자 화성캠퍼스점'
 ];
 
 function initNotes() {
